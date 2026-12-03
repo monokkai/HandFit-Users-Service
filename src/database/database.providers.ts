@@ -14,6 +14,9 @@ export const databaseProviders = [
         database: process.env.DATABASE_NAME || "authdb",
         entities: [User],
         synchronize: process.env.NODE_ENV === "development",
+        extra: {
+          allowPublicKeyRetrieval: true,
+        }
       });
       return dataSource.initialize();
     },
