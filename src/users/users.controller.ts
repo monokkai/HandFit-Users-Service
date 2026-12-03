@@ -9,86 +9,86 @@ import {
   HttpCode,
   HttpStatus,
   BadRequestException,
-} from '@nestjs/common';
-import { UsersService, UserProfile, UserResponse } from './users.service';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
-import { UpdateProfileDto } from './dto/update-profile.dto';
-import { UpdateAvatarDto } from './dto/update-avatar.dto';
-import { Request } from 'express';
-import { DeleteAccountDto } from './dto/delete-account.dto';
-import * as bcrypt from 'bcrypt';
+} from "@nestjs/common";
+import { UsersService, UserProfile, UserResponse } from "./users.service";
+import { JwtAuthGuard } from "../auth/jwt-auth.guard";
+import { UpdateProfileDto } from "./dto/update-profile.dto";
+import { UpdateAvatarDto } from "./dto/update-avatar.dto";
+import { Request } from "express";
+import { DeleteAccountDto } from "./dto/delete-account.dto";
+import * as bcrypt from "bcrypt";
 
 interface AuthenticatedRequest extends Request {
   user?: { id: number };
 }
 
-@Controller('api/users')
+@Controller("api/users")
 @UseGuards(JwtAuthGuard)
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(private readonly usersService: UsersService) { }
 
-  @Get('me')
+  @Get("me")
   async getCurrentUser(@Req() req: AuthenticatedRequest): Promise<UserProfile> {
     if (!req.user?.id) {
-      throw new Error('User not found in request');
+      throw new Error("User not found in request");
     }
     return this.usersService.getUserById(req.user.id);
   }
 
-  @Put('profile')
+  @Put("profile")
   async updateProfile(
     @Req() req: AuthenticatedRequest,
-    @Body() updateData: UpdateProfileDto,
+    @Body() updateData: UpdateProfileDto
   ): Promise<UserResponse> {
     if (!req.user?.id) {
-      throw new Error('User not found in request');
+      throw new Error("User not found in request");
     }
 
     if (
       updateData.password &&
       updateData.password !== updateData.confirmPassword
     ) {
-      throw new BadRequestException('Passwords do not match');
+      throw new BadRequestException("Passwords do not match");
     }
 
-    const { confirmPassword, ...dataWithoutConfirm } = updateData;
+    const { ...dataWithoutConfirm } = updateData;
 
     return this.usersService.updateProfile(req.user.id, dataWithoutConfirm);
   }
 
-  @Put('avatar')
+  @Put("avatar")
   updateAvatar(
     @Req() req: AuthenticatedRequest,
-    @Body() avatarData: UpdateAvatarDto,
+    @Body() avatarData: UpdateAvatarDto
   ): Promise<UserResponse> {
     if (!req.user?.id) {
-      throw new Error('User not found in request');
+      throw new Error("User not found in request");
     }
     return this.usersService.updateAvatar(req.user.id, avatarData.avatarUrl);
   }
 
-  @Delete('account')
+  @Delete("account")
   @HttpCode(HttpStatus.OK)
   async deleteAccount(
     @Req() req: AuthenticatedRequest,
-    @Body() deleteData: DeleteAccountDto,
+    @Body() deleteData: DeleteAccountDto
   ): Promise<{ message: string }> {
     if (!req.user?.id) {
-      throw new Error('User not found in request');
+      throw new Error("User not found in request");
     }
 
     const user = await this.usersService.getUserWithPassword(req.user.id);
 
     const isPasswordValid = await bcrypt.compare(
       deleteData.password,
-      user.passwordHash,
+      user.passwordHash
     );
     if (!isPasswordValid) {
-      throw new BadRequestException('Invalid password');
+      throw new BadRequestException("Invalid password");
     }
 
     await this.usersService.deleteAccount(req.user.id);
 
-    return { message: 'Account deleted successfully' };
+    return { message: "Account deleted successfully" };
   }
 }

@@ -3,13 +3,13 @@ import {
   CanActivate,
   ExecutionContext,
   UnauthorizedException,
-} from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import { ConfigService } from '@nestjs/config';
-import { Request } from 'express';
+} from "@nestjs/common";
+import { JwtService } from "@nestjs/jwt";
+import { ConfigService } from "@nestjs/config";
+import { Request } from "express";
 
 interface JwtPayload {
-  sub: number;
+  sub: number
   username: string;
   iat?: number;
   exp?: number;
@@ -23,7 +23,7 @@ interface AuthenticatedRequest extends Request {
 export class JwtAuthGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
-    private readonly configService: ConfigService,
+    private readonly configService: ConfigService
   ) { }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -31,13 +31,13 @@ export class JwtAuthGuard implements CanActivate {
     const token = this.extractTokenFromHeader(request);
 
     if (!token) {
-      throw new UnauthorizedException('Token not found');
+      throw new UnauthorizedException("Token not found");
     }
 
     try {
       const payload: JwtPayload = await this.jwtService.verifyAsync(token, {
         secret:
-          this.configService.get<string>('JWT_SECRET') || 'fallback-secret',
+          this.configService.get<string>("JWT_SECRET") || "fallback-secret",
       });
 
       request.user = { id: payload.sub };
@@ -46,17 +46,17 @@ export class JwtAuthGuard implements CanActivate {
       if (error instanceof Error) {
         throw new UnauthorizedException(`Invalid token: ${error.message}`);
       }
-      throw new UnauthorizedException('Invalid token');
+      throw new UnauthorizedException("Invalid token");
     }
   }
 
   private extractTokenFromHeader(
-    request: AuthenticatedRequest,
+    request: AuthenticatedRequest
   ): string | undefined {
     const authHeader = request.headers.authorization;
-    if (typeof authHeader === 'string') {
-      const [type, token] = authHeader.split(' ');
-      return type === 'Bearer' ? token : undefined;
+    if (typeof authHeader === "string") {
+      const [type, token] = authHeader.split(" ");
+      return type === "Bearer" ? token : undefined;
     }
     return undefined;
   }

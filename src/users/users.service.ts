@@ -3,10 +3,10 @@ import {
   Inject,
   NotFoundException,
   ConflictException,
-} from '@nestjs/common';
-import { DataSource, Repository } from 'typeorm';
-import { User } from '../database/entities/user.entity';
-import * as bcrypt from 'bcrypt';
+} from "@nestjs/common";
+import { DataSource, Repository } from "typeorm";
+import { User } from "../database/entities/user.entity";
+import * as bcrypt from "bcrypt";
 
 export interface UserProfile {
   id: number;
@@ -32,18 +32,18 @@ export interface UserResponse {
 export class UsersService {
   private usersRepository: Repository<User>;
 
-  constructor(@Inject('DATA_SOURCE') private dataSource: DataSource) {
+  constructor(@Inject("DATA_SOURCE") private dataSource: DataSource) {
     this.usersRepository = this.dataSource.getRepository(User);
   }
 
   async getUserById(userId: number): Promise<UserProfile> {
     const user = await this.usersRepository.findOne({
       where: { id: userId },
-      select: ['id', 'username', 'email', 'avatarUrl', 'createdAt'],
+      select: ["id", "username", "email", "avatarUrl", "createdAt"],
     });
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException("User not found");
     }
 
     return {
@@ -61,7 +61,7 @@ export class UsersService {
     });
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException("User not found");
     }
 
     return user;
@@ -69,12 +69,12 @@ export class UsersService {
 
   async updateProfile(
     userId: number,
-    updateData: UpdateProfileData,
+    updateData: UpdateProfileData
   ): Promise<UserResponse> {
     const user = await this.usersRepository.findOne({ where: { id: userId } });
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException("User not found");
     }
 
     if (updateData.username && updateData.username !== user.username) {
@@ -82,7 +82,7 @@ export class UsersService {
         where: { username: updateData.username },
       });
       if (existingUser) {
-        throw new ConflictException('Username already taken');
+        throw new ConflictException("Username already taken");
       }
       user.username = updateData.username;
     }
@@ -92,7 +92,7 @@ export class UsersService {
         where: { email: updateData.email },
       });
       if (existingUser) {
-        throw new ConflictException('Email already taken');
+        throw new ConflictException("Email already taken");
       }
       user.email = updateData.email;
     }
@@ -106,7 +106,7 @@ export class UsersService {
     await this.usersRepository.save(user);
 
     return {
-      message: 'Profile updated successfully',
+      message: "Profile updated successfully",
       user: {
         id: user.id,
         username: user.username,
@@ -118,24 +118,24 @@ export class UsersService {
   }
 
   async deleteAccount(userId: number): Promise<void> {
-    console.log('🗑️ Deleting user:', userId);
+    console.log("🗑️ Deleting user:", userId);
 
     const user = await this.usersRepository.findOne({ where: { id: userId } });
     if (!user) {
-      console.log('❌ User not found for deletion');
-      throw new NotFoundException('User not found');
+      console.log("❌ User not found for deletion");
+      throw new NotFoundException("User not found");
     }
 
-    console.log('✅ User found, proceeding with deletion...');
+    console.log("✅ User found, proceeding with deletion...");
     await this.usersRepository.remove(user);
-    console.log('✅ User successfully deleted from database');
+    console.log("✅ User successfully deleted from database");
   }
 
   async updateAvatar(userId: number, avatarUrl: string): Promise<UserResponse> {
     const user = await this.usersRepository.findOne({ where: { id: userId } });
 
     if (!user) {
-      throw new NotFoundException('User not found');
+      throw new NotFoundException("User not found");
     }
 
     user.avatarUrl = avatarUrl;
@@ -144,7 +144,7 @@ export class UsersService {
     await this.usersRepository.save(user);
 
     return {
-      message: 'Avatar updated successfully',
+      message: "Avatar updated successfully",
       user: {
         id: user.id,
         username: user.username,
