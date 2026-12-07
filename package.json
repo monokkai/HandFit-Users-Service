@@ -1,5 +1,5 @@
 {
-  "name": "users-service",
+  "name": "HandFit-Users-Service",
   "version": "1.0.0",
   "description": "Users service for HandFit - Application for fitness. Handles registration and autorization.",
   "author": "monokkai",
